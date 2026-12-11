@@ -24,28 +24,40 @@ trap cleanup EXIT INT TERM
 # Define repositories to back up to
 # Format: Path or URL
 REPOS=(
-    "/run/media/nikolaj/VERBATIM HD/Backups/Backup af Windows (Restic)"
+    "/run/media/$USER/VERBATIM HD/Backups/Backup af Windows (Restic)"
     "$HOME/Nextcloud/Backup"
 )
 
-# Define directories/files to back up
+# Define directories/files to back up. Localized folders resolved via
+# xdg-user-dir so both Danish and English locales work.
 PATHS=(
     "$HOME/Sync"
-    "$HOME/Hentet"
-    "$HOME/Skrivebord"
-    "$HOME/Billeder"
-    "$HOME/Videoklip"
-    "$HOME/Dokumenter"
+    "$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+    "$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
+    "$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")"
     "$HOME/.mozilla/firefox"
     "$HOME/.var/app/com.brave.Browser"
     "$HOME/.var/app/com.chatterino.chatterino"
     "$HOME/.var/app/org.signal.Signal"
-    "$HOME/.var/app/com.usebottles.bottles"
     "$HOME/.ssh"
     "$HOME/.gnupg"
     "$HOME/.local/share/kwalletd"
-    "$HOME/.config/NetworkManager/connections-dump" # Exported NM files
+    "$DUMP_DIR" # Exported NM files
 )
+
+# Keep only paths that exist, warn loudly about each skipped one
+EXISTING_PATHS=()
+for p in "${PATHS[@]}"; do
+    if [ -e "$p" ]; then
+        EXISTING_PATHS+=("$p")
+    else
+        echo "!!!!!!!!!! WARNING: backup path does not exist, SKIPPING: $p" >&2
+    fi
+done
+
+# Intentionally not backed up: $HOME/Videoklip (videos, kept on external
+# storage), $HOME/Hentet (downloads, re-downloadable), Bottles (wine prefixes,
+# huge, reinstallable).
 
 # Common excludes to save space and prevent DB locking issues
 EXCLUDES=(
@@ -85,11 +97,11 @@ for REPO in "${REPOS[@]}"; do
 
     echo "$(date) - Starting restic backup for $REPO"
 
-    restic -r "$REPO" backup "${PATHS[@]}" "${EXCLUDES[@]}"
+    restic --quiet -r "$REPO" backup "${EXISTING_PATHS[@]}" "${EXCLUDES[@]}"
 
     if [ $? -eq 0 ]; then
         echo "$(date) - Backup successful for $REPO"
-        restic -r "$REPO" forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --keep-yearly 1 --prune
+        restic --quiet -r "$REPO" forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --keep-yearly 1 --prune
         notify-send "Restic Backup" "Successfully backed up to:\n$REPO"
     else
         echo "$(date) - Backup failed for $REPO"

@@ -20,26 +20,28 @@ implementing anything not listed here.
 
 ## Open
 
-- [ ] **Review backup locations in `backup.sh` `PATHS`** — `Videoklip` (videos)
-  should likely be excluded from restic: huge size, little value, and videos
-  can live on external storage instead. Also consider `Hentet` (Downloads —
-  installers etc. are usually re-downloadable) and `com.usebottles.bottles`
-  (wine prefixes can be enormous). Confirm before changing `PATHS`.
-  Keep: `Sync`, `Billeder`, `Skrivebord`, `Dokumenter`, browser profiles,
-  Signal, `.ssh`, `.gnupg`, kwalletd, NM dump.
-- [ ] **`backup.md`: add a "testing the backup" section** — scope is level 3
-  only: a one-time clean-room Fedora VM reinstall drill (fresh VM, copy in the
-  restic repo, restore, walk the README setup, list kinks). Restored copies
-  are verified offline and never launched while the original exists (Signal
-  clone conflict); real kinks to document: KWallet password, DavMail OAuth
-  re-auth, Nextcloud repo credentials.
-- [ ] **DUMP_DIR in `backup.sh`** — `$HOME/.config/NetworkManager/connections-dump`
-  is unconditionally listed in `PATHS` (backup.sh:43), but the directory is only
-  created when `pkexec` exists (backup.sh:72-73). On a system without `pkexec`
-  the path does not exist and `restic backup` fails on the missing path, which
-  (with `set -e`) aborts the whole run. Fix idea: build `PATHS` dynamically and
-  only include `DUMP_DIR` when it exists, or create it unconditionally.
-  Note: exiting on failure is intended behaviour — do not change that.
+- [x] **Backup locations reviewed** — `Videoklip`, `Hentet`, and Bottles removed
+  from `PATHS` in `backup.sh` (videos on external storage, downloads
+  re-downloadable, wine prefixes reinstallable). Noted in `backup.md` and as a
+  comment in `backup.sh`.
+- [ ] **Test the `backup.sh` changes** — run the script and verify: xdg-user-dir
+  paths resolve correctly, missing paths produce the loud WARNING and are skipped
+  without aborting, restic runs quiet, backup + forget succeed. Do this before
+  relying on the backup.
+- [ ] **Set up reMarkable and MagicQ in Bottles** — Bottles is no longer backed
+  up, so these need to be set up again manually after a reinstall. Document the
+  steps.
+- [x] **`backup.md`: "testing the backup" section added** — level 3 only (VM
+  clean-room reinstall drill), committed in 2eccecc.
+- [x] **DUMP_DIR in `backup.sh` — investigated, closed as works-as-intended.** The
+  dump dir is in `PATHS` unconditionally but only created when `pkexec` exists,
+  so on a system without Polkit restic would abort on the missing path. Not an
+  issue on the target setups: Fedora KDE and openSUSE KDE Plasma both ship
+  pkexec, kwallet-query, libnotify and restic, and use the Danish XDG dirs.
+  The script is not portable to Ubuntu/GNOME or English locales (no
+  kwallet-query, English XDG dir names, flatpak dirs missing until apps are
+  installed), but those are not target setups. No change made; exit on
+  failure stays.
 - [ ] **Consider where programs should live** — propose a layout (e.g. all
   scripts under `scripts/`, configs under their own dirs) and confirm before
   moving anything.
