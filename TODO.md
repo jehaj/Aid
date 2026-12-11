@@ -20,6 +20,19 @@ implementing anything not listed here.
 
 ## Open
 
+- [ ] **Review backup locations in `backup.sh` `PATHS`** — `Videoklip` (videos)
+  should likely be excluded from restic: huge size, little value, and videos
+  can live on external storage instead. Also consider `Hentet` (Downloads —
+  installers etc. are usually re-downloadable) and `com.usebottles.bottles`
+  (wine prefixes can be enormous). Confirm before changing `PATHS`.
+  Keep: `Sync`, `Billeder`, `Skrivebord`, `Dokumenter`, browser profiles,
+  Signal, `.ssh`, `.gnupg`, kwalletd, NM dump.
+- [ ] **`backup.md`: add a "testing the backup" section** — scope is level 3
+  only: a one-time clean-room Fedora VM reinstall drill (fresh VM, copy in the
+  restic repo, restore, walk the README setup, list kinks). Restored copies
+  are verified offline and never launched while the original exists (Signal
+  clone conflict); real kinks to document: KWallet password, DavMail OAuth
+  re-auth, Nextcloud repo credentials.
 - [ ] **DUMP_DIR in `backup.sh`** — `$HOME/.config/NetworkManager/connections-dump`
   is unconditionally listed in `PATHS` (backup.sh:43), but the directory is only
   created when `pkexec` exists (backup.sh:72-73). On a system without `pkexec`

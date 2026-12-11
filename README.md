@@ -30,10 +30,10 @@ Min foretrækne browser er i øjeblikket `Firefox`. Dens installer kan hentes
 med dette direkte link 
 [mozilla.org](https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=da). Man kan hente den i PowerShell med
 ```PowerShell
-IWR -OutFile FirefoxSetup.exe "https://download.mozilla.org/?product=firefox-latest&os=win64&lang=da"
+IWR -OutFile FirefoxSetup.exe "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=da"
 ```
 
-Efter man har logget ind hentes udvidelserne automatisk.
+Efter man har logget ind i Firefox hentes udvidelserne automatisk via Sync.
 
 Jeg har derudover brug for andre apps og værktøjer. Det er dejlig nemt at gøre 
 med `scoop` [scoop.sh](https://scoop.sh/). Når det er sat op installeres
@@ -65,8 +65,7 @@ WSL
 
 ## Vedligeholdelse
 
-I og med `scoop` anvendes på Windows kan man også dejlig nemt opdatere ens
-programmer med
+Da `scoop` bruges på Windows, kan programmerne også nemt opdateres med
 ```
 scoop update *
 ```
@@ -76,22 +75,13 @@ scoop cleanup *
 ```
 
 ### Sikkerhedskopi
-Jeg har heldigvis ikke haft brug for backups endnu, men hellere være forberedt,
-end at blive taget med bukserne nede. Jeg bruger både Windows og Linux. 
-Det er i øjeblikket primært Windows, men det er alligevel nødvendigt med et
-program, som understøtter begge. Det gør `restic` 
-[restic.net](https://restic.net/).
-
-#### Brug
-Hvis man gerne vil tage en backup af `Sync` mappen i repo `<repo>` og du står i mappen med `Sync` bruges
-```
-restic --repo <repo> backup Sync
-```
-Det er denne mappe, som indeholder tingene, der skal sikkerhedskopieres.
+Jeg bruger `restic` [restic.net](https://restic.net/), som understøtter både Windows og Linux. Selve backuppet kører med [`backup.sh`](backup.sh). Hvordan man gendanner står i [`restore.md`](restore.md), og detaljer plus hvordan backup testes, står i [backup.md](backup.md).
 
 ## Geninstallering
 Du skal have gemt
 - Sync mappen (indeholder vigtige billeder osv.),
-  - Se Restic tidligere. 
+  - Se [backup.md](backup.md).
 - SSH nøgler (lidt iffy, nogle synes du skal lade være. Det gør det simplere at sætte op),
-- mails (thunderbird kan eksportere profiler),
+- mails (thunderbird kan eksportere profiler)
+
+Test gendannelsen en gang i en VM før du har brug for den, se "Testing the backup" i [backup.md](backup.md).
