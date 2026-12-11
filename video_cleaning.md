@@ -1,3 +1,5 @@
+# Video cleaning
+
 You can use ffmpeg in the terminal to clean noise from a video and normalize the audio level. There are many different ways to remove noise, but one I have found works well in practice is using a ML model to remove it.
 
 With the command

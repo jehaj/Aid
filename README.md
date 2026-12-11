@@ -1,6 +1,17 @@
 # Aid
 Guide til opsætning af min PC (til mig).
 
+## Indholdsfortegnelse
+- [README.md](README.md) — denne opsætningsguide
+- [backup.md](backup.md) + [backup.sh](backup.sh) + [restore.md](restore.md) — sikkerhedskopi med restic
+- [video_cleaning.md](video_cleaning.md) — oprensning af video med ffmpeg
+- [local_copilot.md](local_copilot.md) — lokal AI-copilot
+- [TODO.md](TODO.md) — åbne opgaver og forbedringer
+- [jellyfin/](jellyfin/) — docker compose til Jellyfin
+- [mail/](mail/) — DavMail via docker compose
+- [helper_scripts/](helper_scripts/) — transskriptionsscript (Mistral)
+- [dotfiles/](dotfiles/) — Neovim konfiguration
+
 ## Setup
 
 ### Windows
@@ -74,14 +85,13 @@ program, som understøtter begge. Det gør `restic`
 #### Brug
 Hvis man gerne vil tage en backup af `Sync` mappen i repo `<repo>` og du står i mappen med `Sync` bruges
 ```
-restic --repo <repo> backup Sync\
+restic --repo <repo> backup Sync
 ```
 Det er denne mappe, som indeholder tingene, der skal sikkerhedskopieres.
 
-# Geninstallering
+## Geninstallering
 Du skal have gemt
 - Sync mappen (indeholder vigtige billeder osv.),
   - Se Restic tidligere. 
 - SSH nøgler (lidt iffy, nogle synes du skal lade være. Det gør det simplere at sætte op),
 - mails (thunderbird kan eksportere profiler),
-- 
